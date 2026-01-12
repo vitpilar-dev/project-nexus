@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS | Sovereign Community Infrastructure</title>
+    <style>
+        /* * ==========================================================================
+         * NEXUS DESIGN SYSTEM v2.0
+         * Architect: AI Assistant
+         * License: MIT
+         * ==========================================================================
+         */
+
+        :root {
+            /* CORE PALETTE */
+            --bg-deep: #030303;
+            --bg-surface: #0a0a0a;
+            --bg-panel: rgba(20, 20, 20, 0.4);
+            
+            /* ACCENTS */
+            --accent-primary: #00f0ff;  /* Cyber Cyan */
+            --accent-secondary: #7000ff; /* Deep Violet */
+            --accent-alert: #ff2a6d;    /* Glitch Red */
+            
+            /* TYPOGRAPHY COLORS */
+            --text-main: #ffffff;
+            --text-muted: #8892b0;
+            --text-dark: #4a5568;
+
+            /* FONTS */
+            --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+            /* ANIMATION PHYSICS */
+            --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+            --ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Hiding default cursor for custom one */
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-display);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* SCROLLBAR CUSTOMIZATION */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* * ==========================================================================
+         * EFFECTS & UTILITIES
+         * ==========================================================================
+         */
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-primary);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        body:hover .cursor-outline {
+            opacity: 1;
+        }
+
+        /* Canvas Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        /* Ambient Gradients */
+        .glow-sphere {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -2;
+            opacity: 0.5;
+            animation: breathe 10s ease-in-out infinite alternate;
+        }
+
+        .sphere-1 {
+            top: -10%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, var(--accent-secondary), transparent 70%);
+        }
+
+        .sphere-2 {
+            bottom: -10%;
+            right: -10%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, var(--accent-primary), transparent 70%);
+            animation-delay: -5s;
+        }
+
+        /* Reveal on Scroll Class */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s var(--ease-out-quart);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* * ==========================================================================
+         * LAYOUT COMPONENTS
+         * ==========================================================================
+         */
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* NAVIGATION */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .nav-brand {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.05em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff88;
+            animation: pulse-green 2s infinite;
+        }
+
+        .nav-items {
+            display: flex;
+            gap: 2rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* HERO SECTION */
+        header {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 4rem;
+        }
+
+        .pill-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent-primary);
+            margin-bottom: 2rem;
+            width: fit-content;
+            background: rgba(0, 240, 255, 0.05);
+        }
+
+        h1 {
+            font-size: clamp(3rem, 7vw, 6.5rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            margin-bottom: 2rem;
+            background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-sub {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 650px;
+            margin-bottom: 4rem;
+            font-weight: 300;
+        }
+
+        /* DATA TICKER */
+        .ticker-wrap {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            margin-bottom: 8rem;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .ticker-item {
+            padding: 2rem;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            transition: background 0.3s;
+        }
+
+        .ticker-item:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .ticker-value {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-family: var(--font-mono);
+        }
+
+        .ticker-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* SYSTEM TOPOLOGY (THE BLUEPRINT) */
+        .topology-section {
+            padding: 6rem 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.01) 0%, transparent 100%);
+            border: 1px dashed rgba(255,255,255,0.1);
+            border-radius: 20px;
+            margin-bottom: 10rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blueprint-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .node-card {
+            background: #000;
+            border: 1px solid #333;
+            width: 260px;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+            transition: all 0.4s var(--ease-out-quart);
+        }
+
+        .node-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .node-card.central {
+            border-color: var(--accent-secondary);
+            transform: scale(1.05);
+        }
+        
+        .node-card.central:hover {
+            transform: scale(1.08);
+            box-shadow: 0 10px 40px rgba(112, 0, 255, 0.15);
+        }
+
+        .node-icon {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        .node-title {
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .node-spec {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Connecting Lines for Blueprint */
+        .connector {
+            height: 1px;
+            width: 80px;
+            background: #333;
+            position: relative;
+        }
+
+        .connector::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 0;
+            width: 10px;
+            height: 3px;
+            background: var(--accent-primary);
+            animation: data-flow 2s infinite linear;
+        }
+
+        @media (max-width: 900px) {
+            .blueprint-container { flex-direction: column; }
+            .connector { width: 1px; height: 50px; }
+            .connector::after { top: 0; left: -1px; width: 3px; height: 10px; animation: data-flow-vert 2s infinite linear; }
+        }
+
+        /* FEATURE GRID */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 2rem;
+            margin-bottom: 8rem;
+        }
+
+        .grid-col-8 { grid-column: span 8; }
+        .grid-col-4 { grid-column: span 4; }
+        
+        @media (max-width: 900px) {
+            .grid-col-8, .grid-col-4 { grid-column: span 12; }
+        }
+
+        .glass-panel {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .glass-panel h3 {
+            font-size: 1.75rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .glass-panel p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* TERMINAL FOOTER */
+        .terminal-footer {
+            background: #080808;
+            border-top: 1px solid #222;
+            padding: 4rem 2rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #555;
+            margin-top: 5rem;
+        }
+
+        .terminal-line {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .terminal-line span { color: var(--accent-secondary); margin-right: 10px; }
+
+        /* * ==========================================================================
+         * INTERACTIVE MODAL (POPUP)
+         * ==========================================================================
+         */
+        
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: #0f0f0f;
+            border: 1px solid var(--accent-primary);
+            width: 90%;
+            max-width: 500px;
+            padding: 3rem;
+            position: relative;
+            transform: translateY(50px);
+            transition: transform 0.5s var(--ease-elastic);
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.15);
+        }
+
+        .modal-backdrop.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: #555;
+            font-size: 1.5rem;
+            cursor: none; /* using custom cursor */
+            transition: color 0.2s;
+        }
+        
+        .close-btn:hover { color: #fff; }
+
+        .modal-input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            padding: 1rem;
+            color: #fff;
+            margin: 1.5rem 0;
+            font-family: var(--font-mono);
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--accent-primary);
+            color: #000;
+            border: none;
+            padding: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.4);
+        }
+
+        /* ANIMATION KEYFRAMES */
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 255, 136, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0); }
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(1); opacity: 0.3; }
+            100% { transform: scale(1.1); opacity: 0.5; }
+        }
+
+        @keyframes data-flow {
+            0% { left: 0; opacity: 0; }
+            50% { opacity: 1; }
+            100% { left: 100%; opacity: 0; }
+        }
+
+        @keyframes data-flow-vert {
+            0% { top: 0; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* LOADER OVERLAY */
+        #loader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            z-index: 20000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s ease;
+        }
+        
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: #222;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            position: absolute;
+            top: 0; left: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--accent-primary);
+            transition: width 2s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <div id="loader">
+        <div style="font-family: 'Courier New'; font-size: 0.8rem; letter-spacing: 2px;">INITIALIZING NEXUS CORE...</div>
+        <div class="loader-bar">
+            <div class="loader-progress"></div>
+        </div>
+    </div>
+
+    <canvas id="particle-canvas"></canvas>
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+
+    <div class="modal-backdrop" id="subModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <div class="pill-label" style="border-color: var(--accent-alert); color: var(--accent-alert);">SECURITY ALERT</div>
+            <h2 style="font-size: 2rem; margin-bottom: 1rem;">Developer Update</h2>
+            <p style="color: #888; font-size: 0.9rem; margin-bottom: 1rem;">
+                Access to the NEXUS repository is currently restricted. Join the priority waitlist to receive the architectural documentation.
+            </p>
+            <input type="email" placeholder="ENTER ENCRYPTED EMAIL" class="modal-input">
+            <button class="submit-btn">REQUEST ACCESS</button>
+            <div style="margin-top: 1rem; font-family: monospace; font-size: 0.7rem; color: #444;">
+                SESSION ID: 8X-992-ALPHA <br> IP LOGGED FOR SECURITY
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <nav class="reveal">
+            <div class="nav-brand">
+                <div class="status-dot"></div>
+                NEXUS_ARCHIVE
+            </div>
+            <div class="nav-items">
+                <span>SYSTEM STATUS: ONLINE</span>
+                <span>VER: 2.4.1</span>
+            </div>
+        </nav>
+
+        <header>
+            <div class="pill-label reveal">RFP /// 2026-Q1</div>
+            <h1 class="reveal">Engineered for<br>Digital Sovereignty.</h1>
+            <p class="hero-sub reveal">
+                We are architecting a private, cloud-native ecosystem for a 200-node social network. 
+                Where high-availability data persistence meets seamless, fluid user experience.
+            </p>
+            <div class="reveal" style="display:flex; gap: 1rem;">
+                <button class="submit-btn" style="width: auto; padding: 1rem 3rem;">VIEW SPECS</button>
+            </div>
+        </header>
+
+        <div class="ticker-wrap reveal">
+            <div class="ticker-grid">
+                <div class="ticker-item">
+                    <span class="ticker-value" id="count-members">0</span>
+                    <span class="ticker-label">Active Nodes</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="ticker-value">99.9%</span>
+                    <span class="ticker-label">Uptime SLA</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="ticker-value">AES-256</span>
+                    <span class="ticker-label">Encryption</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="ticker-value">12ms</span>
+                    <span class="ticker-label">Global Latency</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="topology-section reveal">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h2 style="font-size: 2rem;">Infrastructure Topology</h2>
+                <p style="color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.5rem;">DATA FLOW DIAGRAM // ARCHITECTURE LEVEL 1</p>
+            </div>
+            
+            <div class="blueprint-container">
+                <div class="node-card">
+                    <div class="node-icon">◆</div>
+                    <div class="node-title">Client Interface</div>
+                    <div class="node-spec">
+                        REACT/VUE FRONTEND<br>
+                        Auth: JWT Tokens<br>
+                        Cache: LocalStorage
+                    </div>
+                </div>
+
+                <div class="connector"></div>
+
+                <div class="node-card central">
+                    <div class="node-icon" style="color: var(--accent-secondary);">◈</div>
+                    <div class="node-title">SQL Core</div>
+                    <div class="node-spec">
+                        MANAGED CLOUD DB<br>
+                        Auto-Scaling Clusters<br>
+                        Daily Snapshots
+                    </div>
+                </div>
+
+                <div class="connector"></div>
+
+                <div class="node-card">
+                    <div class="node-icon">■</div>
+                    <div class="node-title">Admin Console</div>
+                    <div class="node-spec">
+                        CRUD OPERATIONS<br>
+                        Role Management<br>
+                        Audit Logging
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+            <div class="glass-panel grid-col-8 reveal">
+                <div class="pill-label">Primary Module</div>
+                <h3>Centralized Intelligence Registry</h3>
+                <p>We require a robust relational database to manage member identities, roles, and historical data. This is not just a list; it is a secure ledger of our organization's history, requiring enterprise-grade encryption and granular permission settings.</p>
+                <div style="margin-top: 2rem; font-family: var(--font-mono); font-size: 0.8rem; color: #555;">
+                    > REQUIREMENTS: SCHEMAS, INDEXING, FOREIGN KEYS
+                </div>
+            </div>
+            
+            <div class="glass-panel grid-col-4 reveal">
+                <div class="pill-label">Storage</div>
+                <h3>The Vault</h3>
+                <p>Secure cloud storage for minute books, financial statements, and assets. Includes automated redundancy and version control for all uploaded documents.</p>
+            </div>
+
+            <div class="glass-panel grid-col-4 reveal">
+                <div class="pill-label">UX/UI</div>
+                <h3>Fluid Interface</h3>
+                <p>A frontend that feels invisible. Fast, responsive, and intuitive interaction design. No page reloads; seamless state management.</p>
+            </div>
+
+            <div class="glass-panel grid-col-8 reveal">
+                <div class="pill-label">Operations</div>
+                <h3>Dynamic Activity Protocol</h3>
+                <p>A real-time system for scheduling, RSVP tracking, and archiving past team operations. This module must handle concurrency and integrate with personal calendars seamlessly via .ICS export.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="terminal-footer">
+        <div class="container">
+            <div class="terminal-line"><span>root@nexus:~$</span> initializing shutdown sequence...</div>
+            <div class="terminal-line"><span>root@nexus:~$</span> copyright 2026. all rights reserved.</div>
+            <div class="terminal-line"><span>root@nexus:~$</span> contact: admin@nexus-org.com</div>
+        </div>
+    </footer>
+
+    <script>
+        /* * ==========================================
+         * 1. CUSTOM CURSOR LOGIC
+         * ==========================================
+         */
+        const cursorDot = document.querySelector('[data-cursor-dot]');
+        const cursorOutline = document.querySelector('[data-cursor-outline]');
+
+        window.addEventListener("mousemove", function(e) {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows instantly
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with delay (handled by CSS transition, just setting pos here)
+            // Using animate for smoother trailing effect
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        /* * ==========================================
+         * 2. LOADING SEQUENCE
+         * ==========================================
+         */
+        document.addEventListener("DOMContentLoaded", () => {
+            const loader = document.getElementById('loader');
+            const progress = document.querySelector('.loader-progress');
+            
+            // Trigger loader animation
+            setTimeout(() => { progress.style.width = '100%'; }, 100);
+
+            // Hide loader after 2.5s
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 1000);
+            }, 2500);
+
+            // Start member counter animation
+            setTimeout(animateCounter, 3000);
+        });
+
+        function animateCounter() {
+            const el = document.getElementById('count-members');
+            let count = 0;
+            const target = 200;
+            const interval = setInterval(() => {
+                count += 4;
+                el.innerText = count;
+                if (count >= target) clearInterval(interval);
+            }, 30);
+        }
+
+        /* * ==========================================
+         * 3. SCROLL REVEAL (INTERSECTION OBSERVER)
+         * ==========================================
+         */
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        /* * ==========================================
+         * 4. CANVAS PARTICLE SYSTEM
+         * ==========================================
+         */
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particlesArray;
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 15000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 0.4) - 0.2;
+                let directionY = (Math.random() * 0.4) - 0.2;
+                let color = '#333';
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connectParticles();
+        }
+
+        function connectParticles() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + 
+                                   ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width/7) * (canvas.height/7)) {
+                        opacityValue = 1 - (distance / 20000);
+                        ctx.strokeStyle = 'rgba(100, 100, 100,' + opacityValue + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            initParticles();
+        });
+
+        initParticles();
+        animateParticles();
+
+        /* * ==========================================
+         * 5. POPUP MODAL TIMER (15 SECONDS)
+         * ==========================================
+         */
+        setTimeout(() => {
+            document.getElementById('subModal').classList.add('active');
+        }, 15000); // 15000ms = 15 seconds
+
+        function closeModal() {
+            document.getElementById('subModal').classList.remove('active');
+        }
+
+    </script>
+</body>
+</html>
